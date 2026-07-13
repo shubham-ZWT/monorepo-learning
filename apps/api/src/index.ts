@@ -7,6 +7,7 @@ import { adminRouter } from "./routes/admin";
 import { distributorRouter } from "./routes/distributors";
 import { invoiceRouter } from "./routes/invoices";
 import { paymentRouter } from "./routes/payments";
+import { expenseRouter } from "./routes/expenses";
 import { dashboardRouter } from "./routes/dashboard";
 
 const app = express();
@@ -21,6 +22,7 @@ app.use("/api/admin", adminRouter);
 app.use("/api/distributors", distributorRouter);
 app.use("/api/invoices", invoiceRouter);
 app.use("/api/payments", paymentRouter);
+app.use("/api/expenses", expenseRouter);
 app.use("/api/dashboard", dashboardRouter);
 
 app.listen(PORT, () => {

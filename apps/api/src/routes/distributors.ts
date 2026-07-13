@@ -26,7 +26,7 @@ router.post("/", authorize("ADMIN"), async (req: AuthRequest, res: Response) => 
 router.get("/:id", async (req: AuthRequest, res: Response) => {
   const distributor = await prisma.distributor.findFirst({
     where: { id: req.params.id, factoryId: req.user!.factoryId as string },
-    include: { invoices: { orderBy: { createdAt: "desc" } }, payments: { orderBy: { createdAt: "desc" } } },
+    include: { invoices: { orderBy: { createdAt: "desc" } }, payments: { orderBy: { createdAt: "desc" } }, expenses: { orderBy: { createdAt: "desc" } } },
   });
   if (!distributor) { res.status(404).json({ error: "Not found" }); return; }
   res.json(distributor);

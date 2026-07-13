@@ -12,9 +12,12 @@ export interface Distributor {
   createdAt: string;
 }
 
+import type { Expense } from "./expenses";
+
 export interface DistributorDetail extends Distributor {
   invoices: Invoice[];
   payments: Payment[];
+  expenses: Expense[];
 }
 
 export interface Invoice {

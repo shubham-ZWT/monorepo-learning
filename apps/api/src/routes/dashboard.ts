@@ -9,17 +9,20 @@ router.use(authenticate, requireFactory);
 router.get("/metrics", async (req: AuthRequest, res: Response) => {
   const factoryId = req.user!.factoryId as string;
 
-  const [invoices, payments] = await Promise.all([
+  const [invoices, payments, expenses] = await Promise.all([
     prisma.invoice.findMany({ where: { factoryId } }),
     prisma.payment.findMany({ where: { factoryId } }),
+    prisma.expense.findMany({ where: { factoryId } }),
   ]);
 
   const totalDispatched = invoices.reduce((sum, inv) => sum + inv.totalAmount, 0);
   const totalRecovered = payments.reduce((sum, p) => sum + p.amount, 0);
   const pendingAmount = totalDispatched - totalRecovered;
   const recoveryPercentage = totalDispatched > 0 ? (totalRecovered / totalDispatched) * 100 : 0;
+  const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const totalExpensesPaid = expenses.filter((e) => e.status === "PAID").reduce((sum, e) => sum + e.amount, 0);
 
-  res.json({ totalDispatched, totalRecovered, pendingAmount, recoveryPercentage });
+  res.json({ totalDispatched, totalRecovered, pendingAmount, recoveryPercentage, totalExpenses, totalExpensesPaid });
 });
 
 router.get("/overdue", async (req: AuthRequest, res: Response) => {
@@ -94,6 +97,26 @@ router.get("/recent-activity", async (req: AuthRequest, res: Response) => {
   ].sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 10);
 
   res.json(activity);
+});
+
+router.get("/credit-utilization", async (req: AuthRequest, res: Response) => {
+  const factoryId = req.user!.factoryId as string;
+
+  const distributors = await prisma.distributor.findMany({
+    where: { factoryId, creditLimit: { gt: 0 } },
+    include: { invoices: { include: { payments: true } } },
+  });
+
+  const data = distributors.map((d) => {
+    const totalOutstanding = d.invoices.reduce((sum, inv) => {
+      const paid = inv.payments.reduce((s, p) => s + p.amount, 0);
+      return sum + Math.max(0, inv.totalAmount - paid);
+    }, 0);
+    const utilization = d.creditLimit > 0 ? (totalOutstanding / d.creditLimit) * 100 : 0;
+    return { id: d.id, name: d.name, creditLimit: d.creditLimit, outstanding: totalOutstanding, utilization: Math.round(utilization) };
+  });
+
+  res.json(data.sort((a, b) => b.utilization - a.utilization));
 });
 
 export { router as dashboardRouter };

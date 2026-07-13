@@ -34,6 +34,7 @@ model Factory {
   distributors Distributor[]
   invoices     Invoice[]
   payments     Payment[]
+  expenses     Expense[]
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 }
@@ -45,11 +46,12 @@ model Distributor {
   phone        String?
   address      String?
   creditLimit  Float     @default(0)
-  paymentTerms Int       @default(30) // Net 30, 60, 90 days
+  paymentTerms Int       @default(30)
   factoryId    String
   factory      Factory   @relation(fields: [factoryId], references: [id])
   invoices     Invoice[]
   payments     Payment[]
+  expenses     Expense[]
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 }
@@ -96,4 +98,26 @@ model Payment {
   factory       Factory  @relation(fields: [factoryId], references: [id])
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+enum ExpenseStatus {
+  PENDING
+  PAID
+}
+
+model Expense {
+  id            String        @id @default(cuid())
+  description   String
+  amount        Float
+  expenseDate   DateTime
+  category      String        @default("OTHER") // LOGISTICS, LOADING, DEBIT_NOTE, OTHER
+  status        ExpenseStatus @default(PENDING)
+  paidDate      DateTime?
+  notes         String?
+  distributorId String
+  distributor   Distributor   @relation(fields: [distributorId], references: [id])
+  factoryId     String
+  factory       Factory       @relation(fields: [factoryId], references: [id])
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 }

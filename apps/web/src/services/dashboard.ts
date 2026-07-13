@@ -5,6 +5,8 @@ export interface Metrics {
   totalRecovered: number;
   pendingAmount: number;
   recoveryPercentage: number;
+  totalExpenses: number;
+  totalExpensesPaid: number;
 }
 
 export interface OverdueItem {
@@ -22,20 +24,34 @@ export interface ActivityItem {
   date: string;
 }
 
+export interface CreditUtilization {
+  id: string;
+  name: string;
+  creditLimit: number;
+  outstanding: number;
+  utilization: number;
+}
+
+export interface TrendItem {
+  month: string;
+  dispatched: number;
+  recovered: number;
+}
+
 export const dashboardService = {
   metrics() {
     return apiClient.get<Metrics>("/api/dashboard/metrics");
   },
-
   overdue() {
     return apiClient.get<OverdueItem[]>("/api/dashboard/overdue");
   },
-
   trends() {
-    return apiClient.get<{ month: string; dispatched: number; recovered: number }[]>("/api/dashboard/trends");
+    return apiClient.get<TrendItem[]>("/api/dashboard/trends");
   },
-
   recentActivity() {
     return apiClient.get<ActivityItem[]>("/api/dashboard/recent-activity");
+  },
+  creditUtilization() {
+    return apiClient.get<CreditUtilization[]>("/api/dashboard/credit-utilization");
   },
 };
