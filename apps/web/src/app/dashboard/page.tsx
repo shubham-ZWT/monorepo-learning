@@ -35,7 +35,7 @@ export default function DashboardPage() {
   const formatINR = (n: number) => "₹" + n.toLocaleString("en-IN");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+    <div>
       <h1 className="mb-5 text-lg font-semibold text-gray-900">Dashboard</h1>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -10,7 +10,9 @@ const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
-  console.log("[API]", config.method?.toUpperCase(), config.baseURL + config.url);
+  if (config.baseURL && config.url) {
+    console.log("[API]", config.method?.toUpperCase(), config.baseURL + config.url);
+  }
   return config;
 });
 
