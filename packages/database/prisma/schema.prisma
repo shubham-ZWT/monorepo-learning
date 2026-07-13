@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  VIEWER
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  name      String
+  role      UserRole  @default(VIEWER)
+  factoryId String?
+  factory   Factory?  @relation(fields: [factoryId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Factory {
+  id           String       @id @default(cuid())
+  name         String
+  address      String?
+  gstin        String?
+  users        User[]
+  distributors Distributor[]
+  invoices     Invoice[]
+  payments     Payment[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Distributor {
+  id           String    @id @default(cuid())
+  name         String
+  gstin        String?
+  phone        String?
+  address      String?
+  creditLimit  Float     @default(0)
+  paymentTerms Int       @default(30) // Net 30, 60, 90 days
+  factoryId    String
+  factory      Factory   @relation(fields: [factoryId], references: [id])
+  invoices     Invoice[]
+  payments     Payment[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Invoice {
+  id             String         @id @default(cuid())
+  invoiceNumber  String
+  invoiceDate    DateTime
+  dueDate        DateTime
+  totalAmount    Float
+  taxAmount      Float          @default(0)
+  gstAmount      Float          @default(0)
+  imageUrl       String?        // S3/Cloudinary URL of uploaded invoice
+  status         InvoiceStatus  @default(PENDING)
+  distributorId  String
+  distributor    Distributor    @relation(fields: [distributorId], references: [id])
+  factoryId      String
+  factory        Factory        @relation(fields: [factoryId], references: [id])
+  payments       Payment[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([factoryId, invoiceNumber])
+}
+
+enum InvoiceStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  amount        Float
+  paymentDate   DateTime
+  paymentMode   String   @default("CASH") // CASH, UPI, CHEQUE, RTGS, NEFT
+  reference     String?  // Cheque/transaction number
+  distributorId String
+  distributor   Distributor @relation(fields: [distributorId], references: [id])
+  invoiceId     String?
+  invoice       Invoice? @relation(fields: [invoiceId], references: [id])
+  factoryId     String
+  factory       Factory  @relation(fields: [factoryId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
